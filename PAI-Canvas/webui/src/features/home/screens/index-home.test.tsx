@@ -1,5 +1,5 @@
 // The `/` front door branches on auth: signed-in → HomePage (chat + dashboard),
-// signed-out → the local board dashboard. Verified with stubbed children so we
+// signed-out → the product landing page. Verified with stubbed children so we
 // assert the branch, not the (heavy) screens themselves.
 
 import { act } from "react"
@@ -13,9 +13,7 @@ vi.mock("@/store", () => ({
   useAppStore: (sel: (s: { userId: string }) => unknown) => sel({ userId: state.userId }),
 }))
 vi.mock("./home", () => ({ HomePage: () => <div data-testid="home-page" /> }))
-vi.mock("@/features/board/screens/boards-home", () => ({
-  BoardsHome: () => <div data-testid="boards-home" />,
-}))
+vi.mock("./landing-page", () => ({ LandingPage: () => <div data-testid="landing-page" /> }))
 
 
 import { IndexHome } from "./index-home"
@@ -47,10 +45,11 @@ describe("IndexHome", () => {
     container.remove()
   })
 
-  it("signed out (root) → local board dashboard, no chat home", () => {
+  it("signed out (root) → product landing page, no chat home", () => {
     state.userId = "root"
     render()
-    expect(has("boards-home")).toBe(true)
+    expect(has("landing-page")).toBe(true)
+    expect(has("boards-home")).toBe(false)
     expect(has("home-page")).toBe(false)
   })
 
@@ -59,5 +58,6 @@ describe("IndexHome", () => {
     render()
     expect(has("home-page")).toBe(true)
     expect(has("boards-home")).toBe(false)
+    expect(has("landing-page")).toBe(false)
   })
 })

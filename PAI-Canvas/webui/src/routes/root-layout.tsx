@@ -73,11 +73,14 @@ export function RootLayout() {
     () => location.pathname === '/signin' || location.pathname === '/signup' || location.pathname === '/verify-email',
     [location.pathname]
   )
-  // One shell for everyone (auth pages excepted): signed-out users get the same
+  const isPublicLanding = !isTauri() && location.pathname === '/' && !isAuthed
+  // One shell for app routes (auth pages and the signed-out marketing front door
+  // excepted): signed-out workspace routes still show local boards and controls.
+  // Signed-out users get the same
   // frame, with the sidebar showing only local boards + a sign-in CTA. The
   // backend-coupled bits stay dormant logged-out (board/chat lists are
   // `enabled: !!userId`; the ping only starts when authed).
-  const showShell = !onAuthPage
+  const showShell = !onAuthPage && !isPublicLanding
   // Still used to keep offline-first on local boards: the connectivity overlay is
   // suppressed on a /local route so a device-only board never shows "server down".
   const isLocalRoute = location.pathname.startsWith("/local")
@@ -202,7 +205,7 @@ export function RootLayout() {
               )}
             </SidebarProvider>
           ) : (
-            <div className="fixed inset-0">
+            <div className={isPublicLanding ? "fixed inset-0 overflow-hidden" : "fixed inset-0"}>
               {isDesktop && (
                 <div
                   data-tauri-drag-region
@@ -212,10 +215,12 @@ export function RootLayout() {
                   <div className="ml-auto self-stretch"><WindowControls /></div>
                 </div>
               )}
-              <AuthBackground />
-              <div className="absolute inset-0 grid place-items-center px-4 overflow-hidden">
-                <Outlet />
-              </div>
+              {!isPublicLanding && <AuthBackground />}
+              {isPublicLanding ? <Outlet /> : (
+                <div className="absolute inset-0 grid place-items-center px-4 overflow-hidden">
+                  <Outlet />
+                </div>
+              )}
 
               <Toaster
                 position="top-right"
