@@ -43,11 +43,11 @@ Set `DATABASE_URL` when running runtime integration tests. Without it, the two P
 
 ## Hosted complete stack: free-only budget
 
-The deployment uses one Oracle Cloud **Always Free** A1 VM, Ubuntu 24.04, **1 OCPU / 4 GB RAM / 50 GB boot volume**, with Docker Compose. Netlify serves the frontend, Gateway, SQL workspaces, and durable uploads. Qdrant and Redis run privately on the VM with persistent volumes. No paid backend has been provisioned.
+The intended deployment uses one Oracle Cloud **Always Free** A1 VM, Ubuntu 24.04, **1 OCPU / 6 GB RAM / default 46.6 GB boot volume**, with Docker Compose. Netlify serves the frontend, Gateway, SQL workspaces, and durable uploads. Qdrant and Redis run privately on the VM with persistent volumes. No paid backend has been provisioned.
 
 Oracle currently allows 2 OCPUs, 12 GB RAM, and 200 GB combined boot/block storage within its Always Free allowance. Use only explicitly eligible resources in the tenancy’s home region. Do not upgrade the account or consume trial-only resources. Capacity is not guaranteed; idle resources may be reclaimed. See [Oracle’s current limits](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm).
 
-Oracle signup requires the user’s identity/card verification and acceptance of account terms. Oracle says verification may place a temporary authorization hold. Those steps require the user; no Oracle account or VM exists yet. See [the signup FAQ](https://www.oracle.com/cloud/free/faq/).
+The Oracle account is signed in and has no block or boot volumes. VM creation was attempted in all three Chicago availability domains, and Oracle returned an A1 out-of-capacity error each time. The VM and backend therefore do not exist yet. Oracle says home-region capacity can take several days to return; it recommends trying again later. We will retry this free configuration when capacity is available. See [the signup FAQ](https://www.oracle.com/cloud/free/faq/).
 
 1. Complete Oracle signup/login, then provision the eligible VM using `build/cloud-init.hackathon.yml`. Restrict SSH to the administrator’s IP; expose only ports 80/443 publicly. Qdrant, Redis, and the API’s container port stay private.
 2. Upload the project and a private backend environment file. `build/backend-cloud.env.example` lists required values. Use the separately prepared Netlify database branch’s writable owner DSN, preserving TLS parameters. Do not use the production read-only connection.
@@ -58,7 +58,7 @@ Oracle signup requires the user’s identity/card verification and acceptance of
 7. Verify `/utils/ping`, signup/signin, synced boards, two-peer edits, reload persistence, AI, and file restoration against the actual host. Set Netlify’s `VITE_API_URL` to the HTTPS backend and rebuild. Restrict `CORS_ORIGINS` to authorized app origins.
 8. Maintain VM/data backups. Free capacity and idle reclamation remain operational limits; they are not an uptime guarantee.
 
-The Compose configuration validates locally. The Linux x64 API image passed its complete-stack smoke under a 2 GB memory limit. Oracle A1 uses ARM64; that image build/runtime still needs verification before live readiness can be claimed.
+The Compose configuration validates locally. The Linux x64 API image passed the complete signup, SQL board, Qdrant note, local embeddings, Redis ticket, two-peer WebSocket, and managed AI smoke under a 1 GiB memory limit. That run peaked at the full 1 GiB; under a 768 MiB limit, it was OOM-killed during collaboration. The current image uses local multilingual ONNX embeddings, whose model files occupy roughly 241 MiB before runtime memory. A1 has ample Always Free RAM, but Oracle has no host capacity across the three home-region availability domains. The image's ARM64 build/runtime and actual hosted backend still need verification.
 
 ## Release acceptance
 
