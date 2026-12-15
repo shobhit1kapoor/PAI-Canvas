@@ -5,7 +5,7 @@
 - Netlify site: https://pai-canvas-unwrapped-2026.netlify.app
 - Real live checks: AI creates a sheet using board context; complete private backup saves; published preview opens; an independent copy restores the board and conversation.
 - The live assistant generated an interactive risk register from the launch brief. A manually added fourth risk survived a reload, alongside the original notes and checklist. A clean visitor session verified the corrected starter framing.
-- Frontend: 169 test files, 1,717 tests passed; 61 targeted tests passed after cancellation changes. TypeScript, ESLint, and production builds passed. Live Stop behavior was verified.
+- Frontend: 169 test files, 1,719 tests passed. TypeScript, ESLint, and the production build passed. The launch template's first-view framing was checked in a desktop browser; the brief, constraints, and task tracker fit together, and the checklist remains interactive. Live Stop behavior was verified.
 - Backend: 830 unit tests passed after durable file changes. Ruff passed.
 - Netlify runtime: seven tests passed, including real local PostgreSQL ownership/conflict/publication/revocation/quota checks and native Claude image/tool-result/stream conversion.
 - Live model checks: OpenAI, Gemma, DeepSeek, and native Claude responses passed. Claude streaming, fragmented tool calls, and a follow-up tool-result conversation also passed.
