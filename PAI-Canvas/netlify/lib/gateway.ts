@@ -48,6 +48,16 @@ export async function handleGateway(request: Request): Promise<Response> {
   try {
     const path = new URL(request.url).pathname
     if (request.method === "GET" && path.endsWith("/models")) return json({ llm: gatewayModels })
+    // Expose readiness without ever returning keys or provider URLs. This makes
+    // hosted demo diagnostics useful while keeping the gateway credentials private.
+    if (request.method === "GET" && path.endsWith("/status")) return json({
+      providers: {
+        openai: Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_BASE_URL),
+        anthropic: Boolean(process.env.ANTHROPIC_API_KEY && process.env.ANTHROPIC_BASE_URL),
+        openrouter: Boolean(process.env.OPENROUTER_API_KEY && process.env.OPENROUTER_BASE_URL),
+        netlifyGateway: Boolean(process.env.NETLIFY_AI_GATEWAY_KEY && process.env.NETLIFY_AI_GATEWAY_URL),
+      },
+    })
     if (request.method !== "POST") throw new HttpError(405, "Method not allowed.")
     requireSameOrigin(request)
     const streaming = path.endsWith("/llm/stream")

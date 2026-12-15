@@ -41,6 +41,16 @@ test("gateway rejects arbitrary models and invalid payloads before inference", a
 })
 
 
+test("gateway status reports readiness without exposing credentials", async () => {
+  const response = await handleGateway(new Request(`${origin}/api/gateway/status`))
+  assert.equal(response.status, 200)
+  const payload = await response.json() as { data: { providers: Record<string, boolean> } }
+  assert.deepEqual(Object.keys(payload.data.providers).sort(), ["anthropic", "netlifyGateway", "openai", "openrouter"])
+  assert.ok(Object.values(payload.data.providers).every(value => typeof value === "boolean"))
+  assert.doesNotMatch(JSON.stringify(payload), /key|https?:\/\//i)
+})
+
+
 test("real Postgres: ownership, revisions, published snapshots, and revoke", { skip: !process.env.DATABASE_URL }, async () => {
   const response = await handleWorkspace(req("session", "POST"))
   assert.equal(response.status, 200)
