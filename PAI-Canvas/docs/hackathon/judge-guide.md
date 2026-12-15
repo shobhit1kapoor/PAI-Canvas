@@ -2,6 +2,12 @@
 
 PAI Canvas turns scattered project context into editable work on an infinite canvas. Its assistant can read notes, connect decisions, and create interactive tools beside the evidence they came from.
 
+## Judge demo
+
+Open the live Netlify demo and choose **Plan a product launch**. No account, Python VM, or external backend is needed for this guest walkthrough. The demo uses local browser storage for the editable canvas and Netlify services for guest AI, private backups, and shareable snapshots. Use fictional sample content; do not enter secrets or personal data. This path is already deployed and verified.
+
+The judge walkthrough focuses on the work canvas, context-aware AI, editable outputs, the interactive checklist, and cloud copy/share flow. It presents the strongest complete hosted experience without claiming that every existing integration has been deployed. The full account, sync, collaboration, and provider integrations remain in the project and can be enabled later when a suitable backend host and credentials are available.
+
 ## Three-minute walkthrough
 
 1. Open https://pai-canvas-unwrapped-2026.netlify.app and choose the product-launch workspace. It contains fictional project information and a functioning task tracker.

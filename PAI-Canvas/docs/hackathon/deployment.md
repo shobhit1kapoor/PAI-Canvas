@@ -43,6 +43,8 @@ Set `DATABASE_URL` when running runtime integration tests. Without it, the two P
 
 ## Hosted complete stack: free-only budget
 
+The judge demo is already deployed at https://pai-canvas-unwrapped-2026.netlify.app and does not depend on the Python VM. It demonstrates the guest canvas, real AI, local editing, Netlify cloud backups, and published snapshots. The complete Python-backed account and collaboration stack remains available in the source, but is not part of this public demo path while free compute capacity is unavailable. See [the judge walkthrough](judge-guide.md).
+
 The intended deployment uses one Oracle Cloud **Always Free** A1 VM, Ubuntu 24.04, **1 OCPU / 6 GB RAM / default 46.6 GB boot volume**, with Docker Compose. Netlify serves the frontend, Gateway, SQL workspaces, and durable uploads. Qdrant and Redis run privately on the VM with persistent volumes. No paid backend has been provisioned.
 
 Oracle currently allows 2 OCPUs, 12 GB RAM, and 200 GB combined boot/block storage within its Always Free allowance. Use only explicitly eligible resources in the tenancy’s home region. Do not upgrade the account or consume trial-only resources. Capacity is not guaranteed; idle resources may be reclaimed. See [Oracle’s current limits](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm).
@@ -68,7 +70,8 @@ The Compose configuration validates locally. The Linux x64 API image passed the 
 | Guest AI and work starter | Live sheet creation, risk-register generation, row editing/reload, and Stop verified |
 | Private backup and public copy | Live browser flow and real-SQL ownership/conflict tests pass |
 | Applets and companion state | Working seeded applet; full-envelope restore tests pass |
-| Original auth, sync, collaboration | Real local stack and two-peer smoke pass; external host pending |
+| Judge demo path | Deployed and verified without the Python VM: guest AI, local canvas, Netlify database snapshots and share flow |
+| Original auth, sync, collaboration | Real local stack and two-peer smoke pass; external host pending; original implementation retained |
 | File durability | Chunk/integrity unit tests and live multipart restoration pass; complete hosted restart check pending |
 | PDF OCR, external search, sandbox execution, email, Google, Stripe | Original integrations retained; their provider accounts/credentials remain configuration requirements |
 | Desktop | Original Tauri source and storage retained; signed desktop release not produced in this pass |
