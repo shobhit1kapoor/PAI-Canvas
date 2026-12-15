@@ -57,8 +57,10 @@ export async function servicesPost<T>(
   path: string,
   body: unknown,
   headers?: Record<string, string>,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetchWithAuthRaw(buildUrl(path), {
+    signal,
     method: "POST",
     headers: jsonHeaders(headers),
     body: JSON.stringify(body),
@@ -98,8 +100,10 @@ export async function* servicesStream<T>(
   path: string,
   body: unknown,
   headers?: Record<string, string>,
+  signal?: AbortSignal,
 ): AsyncGenerator<T> {
   const res = await fetchWithAuthRaw(buildUrl(path), {
+    signal,
     method: "POST",
     headers: jsonHeaders(headers),
     body: JSON.stringify(body),

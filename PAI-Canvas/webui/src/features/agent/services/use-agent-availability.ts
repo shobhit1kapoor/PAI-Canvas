@@ -1,5 +1,6 @@
 import { useIsSignedIn } from "@/lib/auth"
 import { useByokStore } from "@/features/agent/byok/byok-store"
+import { netlifyEnabled } from "@/features/netlify/runtime"
 
 
 /**
@@ -11,5 +12,5 @@ import { useByokStore } from "@/features/agent/byok/byok-store"
 export const useHasUsableModel = (): boolean => {
   const signedIn = useIsSignedIn()
   const configured = useByokStore((s) => s.configured)
-  return signedIn || configured
+  return netlifyEnabled() || signedIn || configured
 }

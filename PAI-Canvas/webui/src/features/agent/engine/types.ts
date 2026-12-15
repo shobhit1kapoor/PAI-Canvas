@@ -94,6 +94,7 @@ export interface LlmClient {
 
 /** Capabilities a tool may need. Search/registry are optional (board-scoped). */
 export type ToolContext = {
+  signal?: AbortSignal
   store: CanvasStore
   /**
    * Content-level write port (S1). Tools write through this, not `store`

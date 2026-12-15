@@ -12,6 +12,8 @@ import { managedLlmClient } from "../managed-client"
 import { llmClientFromResolution } from "./clients"
 import { agentResolveContext } from "./context"
 import { resolveService } from "./resolve"
+import { netlifyEnabled } from "@/features/netlify/runtime"
+import { gatewayLlmClient } from "@/features/netlify/gateway-client"
 
 
 export type AgentLlmOptions = {
@@ -23,6 +25,7 @@ export type AgentLlmOptions = {
   /** Selected model translated to the BYOK provider's model string (from the
    *  catalog routes); overrides the config's model on the BYOK-direct path. */
   byokModel?: string
+  signal?: AbortSignal
 }
 
 
@@ -36,9 +39,11 @@ export const resolveAgentLlm = (
   config: ByokConfig | null,
   opts: AgentLlmOptions,
 ): LlmClient | null => {
+  if (netlifyEnabled() && !config && !opts.signedIn) return gatewayLlmClient(opts.model ?? "auto", opts.signal)
   const llm = config && opts.byokModel ? { ...config, model: opts.byokModel } : config
   const resolution = resolveService("llm", agentResolveContext({ signedIn: opts.signedIn, llm }))
   return llmClientFromResolution(resolution, (r) =>
-    managedLlmClient(opts.model ?? r.model ?? "auto", { runId: opts.runId }),
+    managedLlmClient(opts.model ?? r.model ?? "auto", { runId: opts.runId, signal: opts.signal }),
+    opts.signal,
   )
 }

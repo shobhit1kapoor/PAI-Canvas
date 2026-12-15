@@ -141,6 +141,7 @@ export async function executeToolCall(
         if (decision === "always") gate.approved.add(tool.name)
       }
     }
+    ctx.signal?.throwIfAborted()
     const result = await tool.run(args, ctx)
     // Normalize a tool's own `{ error }` rejection into the shared ToolFailure
     // shape, so every failure origin — unknown / declined / thrown / rejected —
@@ -153,6 +154,7 @@ export async function executeToolCall(
 
 
 export type RunAgentOptions = {
+  signal?: AbortSignal
   userMessage: string
   tools: Tool[]
   llm: LlmClient
@@ -202,6 +204,7 @@ export async function* runAgent(opts: RunAgentOptions): AsyncGenerator<AgentEven
   const shownBulky = new Set<string>()
 
   for (let turn = 0; turn < maxTurns; turn += 1) {
+    opts.signal?.throwIfAborted()
     // The full log is `messages`; the model sees a recency-shrunk view derived
     // fresh each turn (old bulky results elided, recent + small + skills kept).
     const modelMessages = buildModelMessages(messages, metaOf, shownBulky)
@@ -250,6 +253,7 @@ export async function* runAgent(opts: RunAgentOptions): AsyncGenerator<AgentEven
 
     messages.push({ role: "assistant", content: "", toolCalls: result.calls })
     for (const call of result.calls) {
+      opts.signal?.throwIfAborted()
       const args = parseArgs(call.arguments)
       yield { type: "tool_start", toolName: call.name, args }
       // One choke point: unknown-tool guard, the off-board confirm gate, and

@@ -134,7 +134,7 @@ function SignInPanel({ onGoSignIn }: { onGoSignIn: () => void }) {
     <div className="flex flex-col items-center gap-3 text-center">
       <h1 className="text-lg font-semibold">You've been invited to a board</h1>
       <p className="text-sm text-muted-foreground">
-        Sign in to your Dim0 account to accept this invitation.
+        Sign in to your PAI Canvas account to accept this invitation.
       </p>
       <Button onClick={onGoSignIn} className="mt-2">
         Sign in

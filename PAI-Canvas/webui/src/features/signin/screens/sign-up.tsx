@@ -160,25 +160,8 @@ export function SignupPage() {
             </Button>
 
             <p className="text-center text-xs text-muted-foreground">
-              By creating an account, you agree to our{" "}
-              <a
-                href="https://www.dim0.net/terms"
-                target="_blank"
-                rel="noreferrer"
-                className="underline underline-offset-2"
-              >
-                Terms
-              </a>{" "}
-              and{" "}
-              <a
-                href="https://www.dim0.net/privacy"
-                target="_blank"
-                rel="noreferrer"
-                className="underline underline-offset-2"
-              >
-                Privacy Policy
-              </a>
-              .
+              Read how PAI Canvas handles{' '}
+              <a href="/data-and-privacy" className="underline underline-offset-2">your workspace data</a>.
             </p>
 
             <Separator />

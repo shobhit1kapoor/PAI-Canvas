@@ -36,6 +36,32 @@ beforeEach(() => {
 
 
 describe("runAgent (scripted LLM)", () => {
+  it("keeps completed edits and skips remaining tools when the user stops", async () => {
+    const controller = new AbortController()
+    let completed = 0
+    const first = defineTool({
+      name: "first_edit", description: "Complete one edit, then simulate Stop", parameters: z.object({}),
+      run: async () => { completed += 1; controller.abort(); return "saved" },
+    })
+    const llm: LlmClient = { complete: async () => ({ kind: "tool_calls", calls: [
+      { id: "first", name: "first_edit", arguments: "{}" },
+      { id: "second", name: "create_note", arguments: '{"title":"Must not be created"}' },
+    ] }) }
+    const store = freshStore("stopped")
+    await expect(drain(runAgent({ userMessage: "go", tools: [first, ...localTools], llm, ctx: { store, signal: controller.signal }, signal: controller.signal }))).rejects.toMatchObject({ name: "AbortError" })
+    expect(completed).toBe(1)
+    expect(store.getAllNodes()).toHaveLength(0)
+  })
+
+  it("does not contact the model for an already-cancelled turn", async () => {
+    const controller = new AbortController()
+    controller.abort()
+    let contacted = false
+    const llm: LlmClient = { complete: async () => { contacted = true; return { kind: "text", text: "unexpected" } } }
+    await expect(drain(runAgent({ userMessage: "go", tools: [], llm, ctx: { store: freshStore("stopped") }, signal: controller.signal }))).rejects.toMatchObject({ name: "AbortError" })
+    expect(contacted).toBe(false)
+  })
+
   it("creates 3 notes and links them into a chain", async () => {
     const store = freshStore("c")
     const llm = new ScriptedLlm([

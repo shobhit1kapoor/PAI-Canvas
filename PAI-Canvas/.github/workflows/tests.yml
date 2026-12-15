@@ -5,13 +5,42 @@ on:
     branches:
       - main
       - "epic/**"
+      - "codex/**"
   push:
     branches:
       - main
       - "epic/**"
+      - "codex/**"
 
 
 jobs:
+  netlify:
+    name: Netlify runtime (types + real Postgres)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: pai_canvas
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: pai_canvas
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pai_canvas"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://pai_canvas:ci-only-password@localhost:5432/pai_canvas
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run type-check
+      - run: npm run db:migrate
+      - run: npm test
+
   webui:
     name: webui (lint + tests)
     runs-on: ubuntu-latest
@@ -23,7 +52,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
           cache-dependency-path: webui/package-lock.json
 
@@ -57,7 +86,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
           cache-dependency-path: webui/package-lock.json
 
@@ -103,7 +132,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: "npm"
           cache-dependency-path: backend/scripts/mini-app-compiler/package-lock.json
 

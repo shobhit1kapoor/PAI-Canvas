@@ -30,6 +30,9 @@ backups/
 *.egg-info/
 notebooks.exclude/
 .ruff_cache/
+node_modules/
+.netlify/
+playwright-report/
 *.pyc
 
 # Ignore Codex files

@@ -332,7 +332,7 @@ export function BillingScreen() {
               <FeatureRow icon={ChatTranslateIcon} label="Lite models only" />
               <FeatureRow icon={Headset} label="Community support" />
               <p className="pt-2 text-xs leading-relaxed text-muted-foreground/80">
-                Great for trying Dim0 and personal projects. Upgrade any time as your workspace grows.
+                Great for trying PAI Canvas and personal projects. Upgrade any time as your workspace grows.
               </p>
             </CardContent>
           </Card>
@@ -459,7 +459,7 @@ export function BillingScreen() {
         </div>
 
         <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
-          <span>Prefer to run it yourself? Dim0 is open source (MIT).</span>
+          <span>Prefer to run it yourself? PAI Canvas is open source (MIT).</span>
           <a
             href={GITHUB_URL}
             target="_blank"

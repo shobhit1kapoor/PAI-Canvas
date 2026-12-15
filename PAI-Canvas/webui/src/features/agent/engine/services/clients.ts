@@ -50,11 +50,13 @@ export type MakeManagedLlm = (
 export const llmClientFromResolution = (
   resolution: ServiceResolution,
   makeManaged?: MakeManagedLlm,
+  signal?: AbortSignal,
 ): LlmClient | null => {
   if (resolution.kind !== "llm") return null
   if (resolution.mode === "byok") {
     const { provider, apiKey, model } = resolution.credential
     return ByokLlmClient.fromConfig({
+      signal,
       provider: provider as ByokProvider,
       apiKey,
       model: model ?? "",

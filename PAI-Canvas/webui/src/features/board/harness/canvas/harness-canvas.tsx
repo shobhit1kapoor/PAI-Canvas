@@ -52,6 +52,7 @@ import { saveLocalThumbnail } from "@/features/board/local/save-local-thumbnail"
 import { setBoardPersistenceRef } from "@/features/board/persist/local/board-persistence-ref"
 import { ShareButton } from "@/features/sharing/share-button"
 import { BoardKindBadge } from "@/features/board/components/board-kind-badge"
+import { CloudControls } from "@/features/netlify/cloud-controls"
 import { BoardBreadcrumb } from "@/features/board/components/breadcrumb/board-breadcrumb"
 import { useBoardAppStore } from "../store/board-app-store"
 import { createBoardStore } from "../store/create-board-store"
@@ -594,6 +595,7 @@ function HarnessCanvasInner({
   onDoubleClick,
   onRenderer,
 }: InnerProps) {
+  const boardId = useBoardAppStore((s) => s.boardId)
   const renderView = useRenderCustomNodeView()
   const isBoard = viewMode === "board"
   // Hide non-essential chrome (toolbar, viewport controls, minimap)
@@ -687,6 +689,7 @@ function HarnessCanvasInner({
         {/* Local boards have no collab chrome, so surface an explicit
             "On device" badge so they're not mistaken for synced. */}
         {!canCollab && <BoardKindBadge kind="local-only" />}
+        {!canCollab && boardId && <CloudControls boardId={boardId} />}
         {canCollab && <HarnessCollabStatus />}
         {canCollab && <ShareButton />}
       </div>

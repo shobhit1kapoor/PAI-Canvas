@@ -16,22 +16,28 @@ export async function* handleStreamingResponse<T>(response: Response): AsyncGene
   const decoder = new TextDecoder()
   let buffer = ''
 
-  while (true) {
-    const { done, value } = await reader.read()
-    if (done) break
-    buffer += decoder.decode(value, { stream: true })
+  try {
     while (true) {
-      const newlineIndex = buffer.indexOf('\n')
-      if (newlineIndex === -1) break
-      const line = buffer.slice(0, newlineIndex)
-      buffer = buffer.slice(newlineIndex + 1)
-      if (line.trim()) {
-        yield JSON.parse(line) as T
+      const { done, value } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      while (true) {
+        const newlineIndex = buffer.indexOf('\n')
+        if (newlineIndex === -1) break
+        const line = buffer.slice(0, newlineIndex)
+        buffer = buffer.slice(newlineIndex + 1)
+        if (line.trim()) {
+          yield JSON.parse(line) as T
+        }
       }
     }
-  }
 
-  if (buffer.trim()) {
-    yield JSON.parse(buffer) as T
+    buffer += decoder.decode()
+    if (buffer.trim()) {
+      yield JSON.parse(buffer) as T
+    }
+  } finally {
+    await reader.cancel().catch(() => undefined)
+    reader.releaseLock()
   }
 }

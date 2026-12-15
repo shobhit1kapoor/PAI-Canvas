@@ -29,6 +29,8 @@ import { ResetPasswordPage } from "@/features/signin/screens/reset-password"
 import { InstallScreen } from "@/features/install/screens/install-screen"
 import { ShareLandingScreen } from "@/features/sharing/screens/share-landing"
 import { LocalBoardScreen } from "@/features/board/local/local-board-screen"
+import { PublishedWorkspace } from "@/features/netlify/published-workspace"
+import { DataNotice } from "@/features/netlify/data-notice"
 
 
 export const rootRoute = createRootRoute({
@@ -307,6 +309,12 @@ const localDashboardRoute = createRoute({
   component: DashboardScreen,
 })
 
+const publishedWorkspaceRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/published/$token",
+  component: PublishedWorkspace,
+})
+
 export const LocalBoardUrl = "/local/$boardId"
 const localBoardRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -354,6 +362,8 @@ const localAppletRoute = createRoute({
 })
 
 const routeTree = rootRoute.addChildren([
+  createRoute({ getParentRoute: () => rootRoute, path: "/data-and-privacy", component: DataNotice }),
+  publishedWorkspaceRoute,
   localDashboardRoute,
   localBoardRoute.addChildren([
     localSheetRoute,

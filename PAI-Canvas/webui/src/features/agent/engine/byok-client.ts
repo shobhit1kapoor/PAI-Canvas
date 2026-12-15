@@ -28,6 +28,7 @@ export type ByokProvider = "openai" | "openrouter"
 
 
 export type ByokConfig = {
+  signal?: AbortSignal
   provider: ByokProvider
   apiKey: string
   model: string
@@ -115,8 +116,8 @@ export const makeCompleter = (config: ByokConfig): ChatCompleter => {
     ...(config.fetch ? { fetch: config.fetch } : {}),
   })
   return {
-    create: (params) => client.chat.completions.create(params),
-    createStream: (params) => client.chat.completions.create(params),
+    create: (params) => client.chat.completions.create(params, { signal: config.signal }),
+    createStream: (params) => client.chat.completions.create(params, { signal: config.signal }),
   }
 }
 

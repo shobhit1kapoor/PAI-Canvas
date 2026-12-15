@@ -53,7 +53,7 @@ describe("OfflineOverlay", () => {
     state.status = "offline"
     render(null)
     expect(overlay()).not.toBeNull()
-    expect(container.textContent).toContain("Can't reach the Dim0 server")
+    expect(container.textContent).toContain("Can't reach the PAI Canvas server")
   })
 
   it("offline on an offline-available board → does not block", () => {

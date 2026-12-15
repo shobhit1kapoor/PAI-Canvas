@@ -24,6 +24,7 @@ import { BoardLimitDialog } from '@/features/board/components/board-limit-dialog
 import { useLocalBoards } from '@/features/board/local/use-local-boards'
 import { isLocalAgentOnSynced } from '../../local/local-agent-flag'
 import { usePendingPromptStore } from '../../store/pending-prompt-store'
+import { useAgentRunControl } from '../../local/run-control'
 
 // shadcn/ui
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
@@ -147,6 +148,9 @@ export const InputBar = ({
   const { local } = useChat()
   const chatId = useActiveChatId()
   const boardId = useBoardAppStore((s) => s.boardId)
+  const runningBoardId = useAgentRunControl(s => s.boardId)
+  const stopRun = useAgentRunControl(s => s.stop)
+  const canStop = runningBoardId !== null && runningBoardId === (attachedBoardId ?? boardId)
 
   const userPlan = useAppStore((state) => state.userPlan)
 
@@ -330,6 +334,7 @@ export const InputBar = ({
         </div>
 
         <div className="flex items-center gap-2">
+          {canStop && <Button variant="outline" size="sm" onClick={stopRun}>Stop</Button>}
           <span className="hidden select-none px-1 font-mono text-sm text-muted-foreground/70 sm:inline">
             ⌘↵
           </span>

@@ -38,12 +38,12 @@ export type ManagedStreamLine =
 export type LlmStreamPost = (body: ManagedRequest) => AsyncIterable<ManagedStreamLine>
 
 
-const makeDefaultPost = (runId?: string): LlmTurnPost => (body) =>
-  servicesPost<{ choices: { message: ChatCompletionMessage }[] }>("/ai/llm", body, runIdHeaders(runId))
+const makeDefaultPost = (runId?: string, signal?: AbortSignal): LlmTurnPost => (body) =>
+  servicesPost<{ choices: { message: ChatCompletionMessage }[] }>("/ai/llm", body, runIdHeaders(runId), signal)
 
 
-const makeDefaultStreamPost = (runId?: string): LlmStreamPost => (body) =>
-  servicesStream<ManagedStreamLine>("/ai/llm/stream", body, runIdHeaders(runId))
+const makeDefaultStreamPost = (runId?: string, signal?: AbortSignal): LlmStreamPost => (body) =>
+  servicesStream<ManagedStreamLine>("/ai/llm/stream", body, runIdHeaders(runId), signal)
 
 
 export class ManagedLlmClient implements LlmClient {
@@ -106,10 +106,10 @@ export class ManagedLlmClient implements LlmClient {
  */
 export const managedLlmClient = (
   model: string,
-  opts: { runId?: string; post?: LlmTurnPost; streamPost?: LlmStreamPost } = {},
+  opts: { runId?: string; post?: LlmTurnPost; streamPost?: LlmStreamPost; signal?: AbortSignal } = {},
 ): LlmClient =>
   new ManagedLlmClient(
     model,
-    opts.post ?? makeDefaultPost(opts.runId),
-    opts.streamPost ?? makeDefaultStreamPost(opts.runId),
+    opts.post ?? makeDefaultPost(opts.runId, opts.signal),
+    opts.streamPost ?? makeDefaultStreamPost(opts.runId, opts.signal),
   )

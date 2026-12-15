@@ -90,7 +90,7 @@ export function SigninPage() {
       <Card className="bg-card text-card-foreground border border-border shadow-xl">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl flex flex-col items-center justify-center gap-2">
-            <img src="/dim0.svg" alt="Dim0 Logo" className="h-12 w-12 aspect-square object-contain" />
+            <img src="/dim0.svg" alt="PAI Canvas Logo" className="h-12 w-12 aspect-square object-contain" />
             <span className="text-muted-foreground">Welcome back!</span>
           </CardTitle>
           <CardDescription className="text-muted-foreground">
@@ -238,25 +238,8 @@ export function SigninPage() {
             ) : null}
 
             <p className="text-center text-xs text-muted-foreground">
-              By signing in, you agree to our{" "}
-              <a
-                href="https://www.dim0.net/terms"
-                target="_blank"
-                rel="noreferrer"
-                className="underline underline-offset-2"
-              >
-                Terms
-              </a>{" "}
-              and{" "}
-              <a
-                href="https://www.dim0.net/privacy"
-                target="_blank"
-                rel="noreferrer"
-                className="underline underline-offset-2"
-              >
-                Privacy Policy
-              </a>
-              .
+              Read how PAI Canvas handles{' '}
+              <a href="/data-and-privacy" className="underline underline-offset-2">your workspace data</a>.
             </p>
 
             <div className="flex items-center justify-between text-sm">

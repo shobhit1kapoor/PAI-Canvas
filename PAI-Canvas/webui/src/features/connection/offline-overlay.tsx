@@ -42,7 +42,7 @@ export const OfflineOverlay = ({ boardId }: { boardId: string | null }) => {
           />
         </div>
         <h2 className="text-base font-semibold text-foreground">
-          {boardMissing ? "This board isn't available offline" : "Can't reach the Dim0 server"}
+          {boardMissing ? "This board isn't available offline" : "Can't reach the PAI Canvas server"}
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
           {boardMissing

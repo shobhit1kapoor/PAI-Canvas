@@ -109,7 +109,7 @@ export default defineConfig({
         "favicon-16x16.png",
         "favicon-32x32.png",
         "apple-touch-icon.png",
-        "PAI Canvas.svg",
+        "dim0.svg",
       ],
       manifest: {
         name: "PAI Canvas",
@@ -286,6 +286,10 @@ export default defineConfig({
     },
   },
   server: {
+    proxy: {
+      "/api/gateway": { target: "http://127.0.0.1:8890", xfwd: true },
+      "/api/workspace": { target: "http://127.0.0.1:8890", xfwd: true },
+    },
     allowedHosts,
     host: "0.0.0.0",
     port: Number(process.env.APP_PORT) || 5173,

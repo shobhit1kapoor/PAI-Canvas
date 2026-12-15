@@ -22,6 +22,7 @@ const state = vi.hoisted(() => ({
 }))
 
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => () => {} }))
+vi.mock("@/features/netlify/workspace-starters", () => ({ WorkspaceStarters: () => null }))
 vi.mock("@/store", () => ({
   useAppStore: (sel: (s: { userId: string }) => unknown) => sel({ userId: state.userId }),
 }))

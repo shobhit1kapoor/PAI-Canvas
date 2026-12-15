@@ -14,6 +14,8 @@ import { useHasUsableModel } from "@/features/agent/services/use-agent-availabil
 import { ProgressLine } from "./progress-line"
 import { useCurrentAssistantMessage } from "./use-current-assistant-message"
 import { useBoardAppStore } from "../../../harness/store/board-app-store"
+import { useAgentRunControl } from "@/features/agent/local/run-control"
+import { Button } from "@/components/ui/button"
 
 
 export interface FloatingIslandProps {
@@ -40,6 +42,8 @@ export const FloatingIsland = ({ boardId, onOpenFullSheet }: FloatingIslandProps
   // The agent can't run without a usable model (managed when signed in, or a
   // BYOK model key). When absent we dim the composer and light the key icon.
   const hasModel = useHasUsableModel()
+  const activeBoard = useAgentRunControl(s => s.boardId)
+  const stop = useAgentRunControl(s => s.stop)
 
   const handleSubmit = async () => {
     if (isStreaming || !hasModel) return
@@ -130,6 +134,7 @@ export const FloatingIsland = ({ boardId, onOpenFullSheet }: FloatingIslandProps
           </span>
           </div>
           {local && <DocAttachButton boardId={boardId} />}
+          {activeBoard === boardId && <Button variant="outline" size="sm" onClick={stop}>Stop</Button>}
           <SettingsButton emphasize={!hasModel} />
         </div>
       </div>

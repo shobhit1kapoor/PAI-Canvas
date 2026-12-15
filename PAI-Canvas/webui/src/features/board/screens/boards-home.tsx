@@ -14,6 +14,7 @@ import { LocalBoardCard, NewLocalBoardCard } from "../local/local-dashboard"
 import { useLocalBoards } from "../local/use-local-boards"
 import { useEnableSync } from "../local/use-enable-sync"
 import { partitionBoards } from "./partition-boards"
+import { WorkspaceStarters } from "@/features/netlify/workspace-starters"
 
 
 /**
@@ -61,6 +62,7 @@ export function BoardsHome({
       )}
 
       <div className="mx-auto max-w-5xl p-4 space-y-10">
+        <WorkspaceStarters />
         <Section
           title="On this device"
           hint="Private to this browser — no account needed"

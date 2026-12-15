@@ -45,6 +45,7 @@ import { maybeAutoLabelBoard, maybeDeriveBoardPurpose } from "./describe-board"
 import { maybeRefreshConversationContext, summarizeConversation } from "./conversation-context"
 import { buildBoardSnapshot, readRecentOps, renderBoardSnapshot } from "./board-snapshot"
 import { wrapWithMessageContext } from "./message-context"
+import { useAgentRunControl } from "./run-control"
 
 
 /** Submit-time inputs forwarded from the composer; backend-only fields are ignored. */
@@ -218,9 +219,11 @@ export function useLocalSubmitPrompt(boardId: string, syncTranscript = false) {
 
   return useCallback(
     async (prompt: string, options: LocalSubmitOptions = {}): Promise<void> => {
+      if (useAgentRunControl.getState().controller) throw new Error("A request is still running. Stop it before starting another.")
       // Selected-node / surface context, captured at submit time by the composer.
       const messageContext = options.messageContext?.trim() || undefined
       const store = getCanvasStoreRef()
+      const controller = new AbortController()
       const config = asConfig()
       // One run id per user message: every managed call in this turn (LLM +
       // tools) carries it, so the server meters the whole run as a single unit
@@ -234,7 +237,7 @@ export function useLocalSubmitPrompt(boardId: string, syncTranscript = false) {
           : undefined
       // The agent's LLM: BYOK if a key is set, else managed (our keys) when
       // signed in. Null only when signed out with no key.
-      const llm = store ? resolveAgentLlm(config, { signedIn, runId, model: llmModel, byokModel }) : null
+      const llm = store ? resolveAgentLlm(config, { signedIn, runId, model: llmModel, byokModel, signal: controller.signal }) : null
       // Current folder layer at submit time — new notes are born here (not
       // rescoped after the fact). Read imperatively so it's always current.
       const rootId = useBoardAppStore.getState().rootId
@@ -292,6 +295,10 @@ export function useLocalSubmitPrompt(boardId: string, syncTranscript = false) {
         return
       }
 
+      useAgentRunControl.getState().begin(boardId, controller)
+      const cancelConfirmation = () => useToolConfirm.getState().resolve("deny")
+      controller.signal.addEventListener("abort", cancelConfirmation, { once: true })
+      const sessions = new Map<string, HeadlessMutator>()
       const events: AgentEvent[] = []
       const render = (streaming: boolean): void => {
         patch({
@@ -429,6 +436,7 @@ export function useLocalSubmitPrompt(boardId: string, syncTranscript = false) {
         // off-scene writes when they diverge. Hoisted so the turn can dispose any
         // headless session it left open.
         const ctx = {
+          signal: controller.signal,
           store,
           rootId,
           sceneRootId: rootId,
@@ -441,9 +449,9 @@ export function useLocalSubmitPrompt(boardId: string, syncTranscript = false) {
           // Nodes created THIS turn (folder depth / navigate parent / cross-folder
           // guards read it) + per-layer off-scene sessions (cached, disposed below).
           liveNodes: new Map<string, { parentId: string | null; type: string }>(),
-          sessions: new Map<string, HeadlessMutator>(),
+          sessions,
         }
-        for await (const ev of runAgent({ system: systemWithDocs, userMessage: userMessageForAgent, history, tools, llm, ctx, images })) {
+        for await (const ev of runAgent({ system: systemWithDocs, userMessage: userMessageForAgent, history, tools, llm, ctx, images, signal: controller.signal })) {
           // Streaming yields cumulative assistant_text / reasoning per token —
           // replace the previous snapshot in place instead of appending one event
           // per token. (assistant_text renders live; reasoning is shown at turn-end.)
@@ -495,7 +503,6 @@ export function useLocalSubmitPrompt(boardId: string, syncTranscript = false) {
         }
         // Release every off-scene session cached this turn (writes are already
         // recorded + pumped; this just detaches the throwaway stores' subscriptions).
-        for (const session of ctx.sessions.values()) session.dispose()
         render(false)
         // Post-turn arrange (frontend analog of backend rearrange_created_notes).
         // Only auto-placed notes — pinned (near/explicit) ones keep their spot.
@@ -516,12 +523,15 @@ export function useLocalSubmitPrompt(boardId: string, syncTranscript = false) {
         // Mark it as an error so it doesn't read like a normal answer. An
         // over-quota rejection (429) gets a friendly upgrade nudge instead of a
         // raw error string.
-        const text = isOverQuotaError(e)
+        const text = controller.signal.aborted ? "Generation stopped. Content already added to your canvas has been kept." : isOverQuotaError(e)
           ? "⚠️ You've reached your daily AI limit. Upgrade your plan, or add your own API key in settings to keep going."
           : `⚠️ Agent error: ${e instanceof Error ? e.message : String(e)}`
         events.push({ type: "assistant_text", text })
         render(false)
       } finally {
+        controller.signal.removeEventListener("abort", cancelConfirmation)
+        useAgentRunControl.getState().finish(controller)
+        for (const session of sessions.values()) session.dispose()
         await persist(label)
         const { chatUid: savedUid, messages } = useLocalMessagesStore.getState()
         agentLog.turnDone(savedUid, messages.length)
@@ -545,7 +555,7 @@ export function useLocalSubmitPrompt(boardId: string, syncTranscript = false) {
         // Auto-label THEN purpose derive are chained (not parallel): both do a
         // read-modify-write on the same `boards` row, so running them concurrently
         // would let one's put clobber the other's field (title vs context).
-        void maybeAutoLabelBoard(boardId, messages, llm)
+        if (!controller.signal.aborted) void maybeAutoLabelBoard(boardId, messages, llm)
           .then(() => maybeDeriveBoardPurpose(boardId, store, rootId, llm))
           .catch((e) => agentLog.error("boardDerive", e))
         // Skip the conversation summary on a failed turn — its transcript ends in a

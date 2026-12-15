@@ -2,6 +2,16 @@
 
 PAI Canvas is an open-source, self-hostable workspace built around an infinite canvas. Bring notes, documents, mini-apps, and an AI assistant together on one board. The assistant can read the board context and add its results as editable canvas content.
 
+## Netlify Unwrapped · Week 2
+
+**Turn a messy project brief into an editable workspace, a plan, and interactive work tools.**
+
+The hackathon additions preserve the original canvas, applets, React mini-apps, document tools, model/provider settings, account sync, collaboration, newsfeeds, and desktop client. Netlify AI Gateway powers guest AI, Netlify Database stores complete private backups and public snapshots, and Netlify Blobs provides optional durable storage for Python-service uploads.
+
+[Open the deployed workspace](https://pai-canvas-unwrapped-2026.netlify.app) · [Judge walkthrough](docs/hackathon/judge-guide.md) · [Deployment and verification](docs/hackathon/deployment.md)
+
+Deployment status: the Netlify guest workspace is live and verified. The complete Python stack passes real local integration checks; external Python hosting and Qdrant Cloud account setup remain pending. Features requiring optional third-party integrations retain their existing configuration paths.
+
 ## What you can do
 
 - Build large boards with notes, shapes, links, images, and nested folders.
