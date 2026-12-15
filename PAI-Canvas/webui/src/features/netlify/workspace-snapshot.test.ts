@@ -20,6 +20,7 @@ describe("workspaces preserve the existing canvas and companion data", () => {
     const { engine, chats } = await getLocalStores()
     const initial = await captureWorkspace(original)
     const camera = loadViewport(viewportScopeKey(original))!
+    expect(camera.z).toBe(0.58)
     const first = initial.content.nodes[0]
     const screen = worldToScreen({ x: first.x, y: first.y }, camera)
     expect(screen.x).toBeGreaterThan(20)

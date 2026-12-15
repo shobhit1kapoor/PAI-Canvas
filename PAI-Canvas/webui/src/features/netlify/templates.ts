@@ -65,8 +65,9 @@ export async function createWorkTemplate(id: string): Promise<string> {
   await engine.tx(["boards", "snapshots", "views"], async transaction => {
     await transaction.put("boards", board)
     await transaction.put("snapshots", { content: readContent(store), seq: 0 }, board.id)
-    await transaction.put("views", { camera: { x: -70, y: -145, z: id === "launch" ? 0.7 : 0.85 }, selection: [] }, board.id)
+    const zoom = id === "launch" ? 0.58 : 0.85
+    await transaction.put("views", { camera: { x: -70, y: -145, z: zoom }, selection: [] }, board.id)
   })
-  saveViewport(viewportScopeKey(board.id), { x: -70, y: -145, z: id === "launch" ? 0.7 : 0.85 })
+  saveViewport(viewportScopeKey(board.id), { x: -70, y: -145, z: id === "launch" ? 0.58 : 0.85 })
   return board.id
 }
