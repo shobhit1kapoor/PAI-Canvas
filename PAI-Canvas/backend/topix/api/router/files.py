@@ -1,5 +1,7 @@
 """File-related API routes."""
 
+import asyncio
+
 from pathlib import PurePath
 from typing import Annotated
 
@@ -29,12 +31,12 @@ async def get_file(
 ):
     """Get file by filename."""
     try:
-        file_path = get_file_path(filename)
+        file_path = await asyncio.to_thread(get_file_path, filename)
     except ValueError as exc:
         # Path escaped the data root (traversal / arbitrary read) — hide it as 404.
         raise HTTPException(status_code=404, detail="Not found") from exc
     mime_type = detect_mime_type(file_path)
-    base64_url = convert_to_base64_url(file_path, mime_type=mime_type)
+    base64_url = await asyncio.to_thread(convert_to_base64_url, file_path, mime_type=mime_type)
     if base64_url is None:
         # Confined but unreadable (missing / not a file) — 404, not 200 with null.
         raise HTTPException(status_code=404, detail="Not found")
@@ -61,7 +63,7 @@ async def upload_file(
         cat = "files"
     new_filename = f"{gen_uid()}_{safe_name}"
     try:
-        saved_path = save_file(filename=new_filename, file_bytes=file_bytes, cat=cat)
+        saved_path = await asyncio.to_thread(save_file, filename=new_filename, file_bytes=file_bytes, cat=cat)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail="Invalid filename") from exc
     return {

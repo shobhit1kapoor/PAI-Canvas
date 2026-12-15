@@ -29,6 +29,11 @@ class QdrantConfig(BaseModel):
 
     def model_post_init(self, __context):
         """Post-initialization to set up any derived attributes."""
+        if os.getenv("QDRANT_COLLECTION"):
+            self.collection = os.environ["QDRANT_COLLECTION"]
+        elif os.getenv("EMBEDDING_PROVIDER") == "local":
+            # Different embedding models must never share a vector collection.
+            self.collection = "pai_local_multilingual_v1"
         env_host = os.getenv("QDRANT_HOST")
         if env_host:
             self.host = env_host
@@ -38,6 +43,10 @@ class QdrantConfig(BaseModel):
         if env_port:
             self.port = int(env_port)
             logger.info(f"Qdrant port set from environment QDRANT_PORT: {self.port}")
+        if os.getenv("QDRANT_API_KEY"):
+            self.api_key = SecretStr(os.environ["QDRANT_API_KEY"])
+        if os.getenv("QDRANT_HTTPS"):
+            self.https = os.environ["QDRANT_HTTPS"].lower() in {"true", "1", "yes"}
 
 
 class PostgresConfig(BaseModel):
@@ -48,6 +57,7 @@ class PostgresConfig(BaseModel):
     database: str = "topix"
     user: str = "topix"
     password: SecretStr | None = None
+    connection_url: SecretStr | None = None
 
     def model_post_init(self, __context):
         """Post-initialization to set up any derived attributes."""
@@ -60,9 +70,19 @@ class PostgresConfig(BaseModel):
         if env_port:
             self.port = int(env_port)
             logger.info(f"Postgres port set from environment POSTGRES_PORT: {self.port}")
+        for key, field in (("POSTGRES_DB", "database"), ("POSTGRES_USER", "user")):
+            if os.getenv(key):
+                setattr(self, field, os.environ[key])
+        if os.getenv("POSTGRES_PASSWORD"):
+            self.password = SecretStr(os.environ["POSTGRES_PASSWORD"])
+        connection_url = os.getenv("DATABASE_URL") or os.getenv("NETLIFY_DATABASE_URL")
+        if connection_url:
+            self.connection_url = SecretStr(connection_url)
 
     def dsn(self) -> str:
         """Return a properly encoded PostgreSQL connection string."""
+        if self.connection_url:
+            return self.connection_url.get_secret_value()
         user_enc = quote_plus(self.user)
         pwd_enc = quote_plus(self.password.get_secret_value()) if self.password else ""
         if pwd_enc:
@@ -78,6 +98,7 @@ class RedisConfig(BaseModel):
     port: int = 6379
     db: int = 0
     password: SecretStr | None = None
+    url: SecretStr | None = None
 
     def model_post_init(self, __context):
         """Post-initialization to set up any derived attributes."""
@@ -95,6 +116,8 @@ class RedisConfig(BaseModel):
         if env_password:
             self.password = SecretStr(env_password)
             logger.info("Redis password set from environment REDIS_PASSWORD.")
+        if os.getenv("REDIS_URL"):
+            self.url = SecretStr(os.environ["REDIS_URL"])
 
 
 class DatabasesConfig(BaseModel):
@@ -235,7 +258,7 @@ class AppSettings(BaseModel):
 
     def model_post_init(self, __context):
         """Post-initialization to set up any derived attributes."""
-        env_port = os.getenv("API_PORT")
+        env_port = os.getenv("PORT") or os.getenv("API_PORT")
         if env_port:
             self.port = int(env_port)
             logger.info(f"App port set from environment API_PORT: {self.port}")
@@ -285,6 +308,8 @@ class Config(BaseModel, metaclass=ConfigMeta):
         stage: StageEnum = StageEnum.LOCAL
     ) -> Config:
         """Load configuration from Doppler based on the provided stage."""
+        if not os.getenv("DOPPLER_TOKEN"):
+            return cls(stage=stage)
         try:
             secret = load_secrets(stage)
             config_data = safe_load(secret)

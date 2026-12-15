@@ -4,6 +4,8 @@ import base64
 from pathlib import Path
 from typing import Literal
 
+from topix.utils.durable_files import mirror_file, restore_file
+
 # Define data directories
 # absolute path for data
 DATADIR = Path(__file__).parent.parent.parent / "data"
@@ -97,6 +99,8 @@ def save_file(
     if resolved.is_dir():
         raise ValueError(f"Refusing to write onto a directory: {filename!r}")
 
+    if cat in {"images", "files", "thumbnails"}:
+        mirror_file(resolved.relative_to(data_root).as_posix(), file_bytes)
     with open(file_path, "wb") as f:
         f.write(file_bytes)
     return "file://" + rep_path
@@ -162,6 +166,9 @@ def get_file_path(
     # And an actual file — a directory (e.g. a category dir) would 500 on read.
     if resolved.is_dir():
         raise ValueError(f"Resolved path is a directory, not a file: {rep_path!r}")
+    relative = resolved.relative_to(data_root)
+    if not resolved.exists() and relative.parts[0] in {"images", "files", "thumbnails"}:
+        restore_file(relative.as_posix(), resolved)
     return str(resolved)
 
 

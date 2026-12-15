@@ -1,0 +1,79 @@
+name: pai-canvas-cloud
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+      args:
+        LOCAL_EMBEDDINGS: "true"
+    env_file: ${PAI_ENV_FILE:?Set the absolute path of the private backend environment file}
+    environment:
+      PORT: "8888"
+      EMBEDDING_PROVIDER: local
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: "6333"
+      QDRANT_HTTPS: "false"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    restart: unless-stopped
+    volumes:
+      - api-files:/app/data
+    depends_on:
+      qdrant:
+        condition: service_started
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8888/utils/ping', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 90s
+      retries: 3
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+  qdrant:
+    image: qdrant/qdrant:v1.17.0
+    restart: unless-stopped
+    volumes:
+      - graph-vectors:/qdrant/storage
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes --maxmemory 128mb --maxmemory-policy noeviction
+    restart: unless-stopped
+    volumes:
+      - relay-cache:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      PAI_API_HOST: ${PAI_API_HOST:?Set the public API hostname for HTTPS}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - proxy-certs:/data
+      - proxy-config:/config
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  api-files:
+  graph-vectors:
+  relay-cache:
+  proxy-certs:
+  proxy-config:

@@ -1,6 +1,7 @@
 """QdrantStore class for managing a Qdrant database."""
 
 import logging
+import os
 
 from collections.abc import Sequence
 from typing import TypeVar
@@ -73,7 +74,10 @@ class QdrantStore:
         """Create a QdrantStore instance from the application configuration."""
         config = Config.instance()
         qdrant_config = config.run.databases.qdrant
-        return cls(**qdrant_config.model_dump(exclude_none=True))
+        options = qdrant_config.model_dump(exclude_none=True, exclude={"api_key"})
+        if qdrant_config.api_key:
+            options["api_key"] = qdrant_config.api_key.get_secret_value()
+        return cls(**options)
 
     async def create_collection(
         self,
@@ -88,8 +92,13 @@ class QdrantStore:
         catalog) so the collection matches whatever provider serves embeddings.
         """
         if vector_size is None:
-            emb = catalog.available_embedding()
-            vector_size = (emb.dim if emb else None) or DIMENSIONS
+            if os.getenv("EMBEDDING_PROVIDER") == "local":
+                from topix.nlp.local_embed import LOCAL_DIMENSIONS
+
+                vector_size = LOCAL_DIMENSIONS
+            else:
+                emb = catalog.available_embedding()
+                vector_size = (emb.dim if emb else None) or DIMENSIONS
 
         exists = await self.client.collection_exists(self.collection)
         if force_recreate and exists:

@@ -1,5 +1,7 @@
 """Graph API Router."""
 
+import asyncio
+
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, Response, UploadFile
@@ -294,7 +296,7 @@ async def get_graph(
         raise HTTPException(status_code=404, detail="Graph not found")
 
     if graph.thumbnail and graph.thumbnail.startswith("file://"):
-        graph.thumbnail = load_png_as_data_url(graph.thumbnail)
+        graph.thumbnail = await asyncio.to_thread(load_png_as_data_url, graph.thumbnail)
 
     role = await store.get_graph_role(graph_uid=graph_id, user_uid=user_id)
     can_edit = role in {"owner", "member"}
@@ -327,7 +329,7 @@ async def list_graphs(
         # Convert file:// URLs to data URLs (kept here so the model
         # dump below sees the resolved value).
         if graph.thumbnail and graph.thumbnail.startswith("file://"):
-            graph.thumbnail = load_png_as_data_url(graph.thumbnail)
+            graph.thumbnail = await asyncio.to_thread(load_png_as_data_url, graph.thumbnail)
         item = graph.model_dump(exclude_none=True)
         item["role"] = role
         # Only attach owner_email for non-owners — saves payload size
@@ -598,7 +600,7 @@ async def save_graph_thumbnail(
 ):
     """Save a thumbnail image for the graph."""
     file_bytes = await file.read()
-    path = save_thumbnail(graph_id, file_bytes)
+    path = await asyncio.to_thread(save_thumbnail, graph_id, file_bytes)
     store: GraphStore = request.app.graph_store
 
     await store.update_graph(graph_id, {"thumbnail": path})

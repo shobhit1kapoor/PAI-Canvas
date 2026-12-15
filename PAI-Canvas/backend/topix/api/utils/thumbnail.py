@@ -24,7 +24,7 @@ def save_thumbnail(
 
     """
     return save_file(
-        filename=f"thumbnail_{board_id}_{datetime.now().isoformat()}.png",
+        filename=f"thumbnail_{board_id}_{datetime.now().strftime('%Y%m%dT%H%M%S%f')}.png",
         file_bytes=bytes,
         cat="thumbnails",
     )

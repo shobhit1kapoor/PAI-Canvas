@@ -1,0 +1,28 @@
+name: pai-canvas-hackathon
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: pai_canvas
+      POSTGRES_USER: pai_canvas
+      POSTGRES_PASSWORD: ${PAI_LOCAL_DB_PASSWORD:-local-pai-development-only}
+    ports: ["127.0.0.1:15432:5432"]
+    volumes: ["pai_pg:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pai_canvas"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  qdrant:
+    image: qdrant/qdrant:v1.17.0
+    ports: ["127.0.0.1:16333:6333"]
+    volumes: ["pai_vectors:/qdrant/storage"]
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["127.0.0.1:16379:6379"]
+    volumes: ["pai_redis:/data"]
+volumes:
+  pai_pg:
+  pai_vectors:
+  pai_redis:

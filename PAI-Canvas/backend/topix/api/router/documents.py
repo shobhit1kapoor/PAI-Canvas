@@ -1,5 +1,7 @@
 """Document-related API routes."""
 
+import asyncio
+
 from pathlib import PurePath
 from typing import Annotated
 
@@ -43,7 +45,7 @@ async def create_document_from_file(
         cat = "files"
         new_filename = f"{gen_uid()}_{safe_name}"
         try:
-            saved_path = save_file(filename=new_filename, file_bytes=file_bytes, cat=cat)
+            saved_path = await asyncio.to_thread(save_file, filename=new_filename, file_bytes=file_bytes, cat=cat)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail="Invalid filename") from exc
     else:
@@ -52,7 +54,7 @@ async def create_document_from_file(
             detail=f"Unsupported file type `{mime_type}` for parsing. Only PDF files are supported.",
         )
 
-    true_path = get_file_path(saved_path)
+    true_path = await asyncio.to_thread(get_file_path, saved_path)
 
     pipeline: ParsingPipeline = request.app.parser_pipeline
 

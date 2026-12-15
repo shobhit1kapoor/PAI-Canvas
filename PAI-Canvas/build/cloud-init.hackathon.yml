@@ -1,0 +1,14 @@
+#cloud-config
+# Ubuntu 24.04 on one OCI Always Free A1 VM: 1 OCPU / 4 GB / 50 GB boot disk.
+# Contains no project files, credentials, or database connection strings.
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - iptables-persistent
+runcmd:
+  - [systemctl, enable, --now, docker]
+  - [install, -d, -m, "700", /opt/pai-canvas]
+  - [iptables, -I, INPUT, "1", -p, tcp, --dport, "80", -j, ACCEPT]
+  - [iptables, -I, INPUT, "1", -p, tcp, --dport, "443", -j, ACCEPT]
+  - [netfilter-persistent, save]

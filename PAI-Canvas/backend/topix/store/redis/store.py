@@ -25,6 +25,9 @@ class RedisStore:
         config: Config = Config.instance()
         redis_config: RedisConfig = config.run.databases.redis
 
+        if redis_config.url:
+            return cls(redis_client=Redis.from_url(redis_config.url.get_secret_value(), decode_responses=True))
+
         redis_client = Redis(
             host=redis_config.host,
             port=redis_config.port,

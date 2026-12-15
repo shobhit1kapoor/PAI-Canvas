@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import os
 
 from openai import AsyncOpenAI
 
@@ -42,6 +43,10 @@ class OpenAIEmbedder:
     @classmethod
     def from_config(cls):
         """Create an embedder routed to the first available embedding provider."""
+        if os.getenv("EMBEDDING_PROVIDER") == "local":
+            from topix.nlp.local_embed import LocalEmbedder
+
+            return LocalEmbedder()
         resolved = catalog.available_embedding()
         if resolved is None:
             raise RuntimeError(

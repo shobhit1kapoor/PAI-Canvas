@@ -11,3 +11,9 @@ webui/src-tauri/target
 **/.DS_Store
 **/npm-debug.log
 **/.vite
+**/.venv
+**/.netlify
+**/data
+**/logs
+**/coverage
+**/.pytest_cache

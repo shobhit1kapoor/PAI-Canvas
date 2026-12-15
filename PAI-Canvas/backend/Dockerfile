@@ -21,8 +21,12 @@ COPY backend/ /app/
 COPY build/schema.sql /app/build/schema.sql
 
 # install the backend from the committed lockfile for deterministic builds
-RUN uv sync --frozen --no-dev
+ARG LOCAL_EMBEDDINGS=false
+RUN if [ "$LOCAL_EMBEDDINGS" = "true" ]; then uv sync --frozen --no-dev --extra local-embeddings; else uv sync --frozen --no-dev; fi
 ENV PATH="/app/.venv/bin:${PATH}"
+ENV FASTEMBED_CACHE_PATH=/app/.fastembed_cache
+# The hosted profile opts in and bakes weights into the image, avoiding cold-start downloads.
+RUN if [ "$LOCAL_EMBEDDINGS" = "true" ]; then python -c "from topix.nlp.local_embed import local_model; local_model()"; fi
 
 # Pre-fetch the tiktoken BPE vocab at build time so the embedder never needs
 # network at runtime. On first use tiktoken downloads cl100k_base from a

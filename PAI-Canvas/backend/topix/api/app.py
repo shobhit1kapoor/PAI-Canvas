@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import os
 
 from argparse import ArgumentParser
 from contextlib import asynccontextmanager
@@ -133,7 +134,9 @@ def create_app(stage: StageEnum):
         openapi_url="/openapi.json" if docs_enabled else None,
     )
 
-    origins = ["*"]
+    default_origins = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8889"
+    origins = [origin.strip() for origin in os.getenv("CORS_ORIGINS", default_origins).split(",") if origin.strip()]
+    origins.extend(["tauri://localhost", "http://tauri.localhost", "https://tauri.localhost"])
 
     app.add_middleware(
         CORSMiddleware,

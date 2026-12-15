@@ -48,11 +48,18 @@ class ParsingPipeline:
 
     def __init__(self) -> None:
         """Initialize the parsing pipeline."""
-        self.parser = MistralParser.from_config()
+        self._parser: MistralParser | None = None
         self.chunker = Chunker()
         self.vector_store = ContentStore.from_config()
         self.mapifier = DocumentMindmapAgent()
         self.runner = AgentRunner()
+
+    @property
+    def parser(self) -> MistralParser:
+        """Initialize optional OCR only when a document is actually parsed."""
+        if self._parser is None:
+            self._parser = MistralParser.from_config()
+        return self._parser
 
     async def summarize_document(
         self,
