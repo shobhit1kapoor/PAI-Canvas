@@ -4,6 +4,7 @@
 
 - Netlify site: https://pai-canvas-unwrapped-2026.netlify.app
 - Real live checks: AI creates a sheet using board context; complete private backup saves; published preview opens; an independent copy restores the board and conversation.
+- The live assistant generated an interactive risk register from the launch brief. A manually added fourth risk survived a reload, alongside the original notes and checklist. A clean visitor session verified the corrected starter framing.
 - Frontend: 169 test files, 1,717 tests passed; 61 targeted tests passed after cancellation changes. TypeScript, ESLint, and production builds passed. Live Stop behavior was verified.
 - Backend: 830 unit tests passed after durable file changes. Ruff passed.
 - Netlify runtime: seven tests passed, including real local PostgreSQL ownership/conflict/publication/revocation/quota checks and native Claude image/tool-result/stream conversion.
@@ -64,7 +65,7 @@ The Compose configuration validates locally. The Linux x64 API image passed its 
 | Area | Evidence / next check |
 | --- | --- |
 | Local canvas and all editing surfaces | Original code retained; existing frontend suite passes |
-| Guest AI and work starter | Live tool-calling sheet creation verified |
+| Guest AI and work starter | Live sheet creation, risk-register generation, row editing/reload, and Stop verified |
 | Private backup and public copy | Live browser flow and real-SQL ownership/conflict tests pass |
 | Applets and companion state | Working seeded applet; full-envelope restore tests pass |
 | Original auth, sync, collaboration | Real local stack and two-peer smoke pass; external host pending |

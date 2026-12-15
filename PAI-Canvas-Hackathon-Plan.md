@@ -2,6 +2,10 @@
 
 Prepared December 14, 2026. Status: implementation in progress.
 
+Current delivery: the Netlify workspace is live at https://pai-canvas-unwrapped-2026.netlify.app. AI tools, streaming, private backups, published copies, and durable file storage have passed live checks. The original Python stack passed real local database, authentication, embedding, collaboration, and managed-AI checks. Source changes are committed on `codex/netlify-unwrapped`.
+
+Hosting constraint: the user requires free hosting. The complete service exceeded a 512 MB memory limit and passed with 2 GB. The prepared free deployment now targets an Oracle Always Free A1 VM (1 OCPU / 4 GB), with private persistent Qdrant/Redis and HTTPS proxying. Oracle signup/verification, ARM64 runtime validation, and actual backend deployment remain pending. Current evidence and the remaining acceptance matrix are maintained in `PAI-Canvas/docs/hackathon/deployment.md`.
+
 Scope update from the user: retain every existing feature and build on the complete product. Scope-reduction and fallback language in the original plan is superseded. The FastAPI backend, real-time collaboration, provider options, document tools, newsfeeds, desktop support, and all existing editing surfaces remain part of the project. Netlify integration is additive.
 
 ## Accepted context
